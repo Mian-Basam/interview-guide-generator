@@ -1,24 +1,80 @@
 # Interview Guide Generator
 
-Enter a company name, nothing else. Research agents find the roles the company hires for, its interview loop and the coding topics it emphasizes. You choose which roles and interview types to cover, and the writing agents produce a guide for every level, from entry to staff, as separate Markdown files in a ZIP.
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Node](https://img.shields.io/badge/Node-20%2B-339933?logo=node.js&logoColor=white)
+![LLMs](https://img.shields.io/badge/LLMs-Claude%20%7C%20OpenAI%20%7C%20Gemini-8A2BE2)
+
+A multi-agent web app that turns **a single company name** into a complete, SEO-ready interview preparation pack.
+
+Research agents search the web to find the roles the company hires for, its interview loop and the coding topics it emphasizes. You choose which roles and interview types to cover, and writing agents produce a guide for every level, from entry to staff, as separate Markdown files packaged in a ZIP.
 
 The page model follows `reference/hub-map-and-page-factory.md` (the Hub Map and Page Factory doc).
 
-## Run it
+## Features
+
+- **One input:** type a company name; everything else is researched.
+- **Multi-agent pipeline:** 8 agents (Company, Role, Interview, Coding, Writer, Interactive, SEO, QA), each with its own editable prompt.
+- **Mix providers per agent:** Claude, OpenAI or Gemini, with live model lists from each provider's API.
+- **Human in the loop:** the run pauses so you pick roles and interview types, with evidence and a page count, before writing starts.
+- **Source-backed research:** every finding keeps its source URL, date and a confidence label (verified, reported, inferred).
+- **Resilient runs:** every step is retryable on its own; any page can be re-run from any stage.
+- **Prompt versioning:** prompts are plain files with full history, restore and a test-on-sample-input sandbox.
+- **Validation:** structure checks, link checks, broken-link removal and a validation report in every pack.
+- **Live cost tracking:** estimated cost per run and per step (Claude).
+
+## Tech stack
+
+| Layer | Tools |
+| --- | --- |
+| App | Next.js 15 (App Router), React 19, TypeScript |
+| LLM SDKs | `@anthropic-ai/sdk`, `openai`, `@google/genai` |
+| Schemas | Zod 4 (structured agent output) |
+| Rendering | `marked`, `highlight.js`, DOMPurify |
+| Packaging | JSZip |
+| Storage | JSON files under `data/` (no database needed) |
+
+## Quick start
+
+**Prerequisites:** Node.js 20+ and an API key for at least one provider (Anthropic, OpenAI or Google Gemini).
 
 ```bash
-./run.sh                 # dev server on http://localhost:3000
-./run.sh prod            # production build, then start
-./run.sh dev -p 4000     # another port
+git clone https://github.com/Mian-Basam/interview-guide-generator.git
+cd interview-guide-generator
+cp .env.local.example .env.local   # then add your API key(s)
+./run.sh                           # http://localhost:4000
+```
+
+`run.sh` options:
+
+```bash
+./run.sh                 # dev server on http://localhost:4000
+./run.sh prod            # production build, then start (recommended for real runs)
+./run.sh dev -p 3000     # another port
 ```
 
 `run.sh` checks for Node 20+, installs dependencies when needed, and creates `.env.local` from the example if it's missing. It reports which provider keys are set and stops if the port is busy. In `prod` mode it also refuses to build while this project's dev server is running.
 
-Add a key for each provider your agents use to `.env.local`, then restart.
+You can also use npm directly: `npm install`, then `npm run dev`, `npm run build && npm start`, or `npm run typecheck`.
+
+### Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | For Claude agents | Claude API key |
+| `OPENAI_API_KEY` | For OpenAI agents | OpenAI API key |
+| `GEMINI_API_KEY` / `GOOGLE_API_KEY` | For Gemini agents | Google AI Studio key |
+| `COMPANY_SHEET_CSV_URL` | No | Published CSV of the company sheet; falls back to `reference/companies.csv` |
+| `PAGE_CONCURRENCY` | No (default `4`) | Pages processed in parallel |
+| `CHECK_EXTERNAL_LINKS` | No (default `true`) | `false` skips the external link check |
+
+## Using the app
 
 - **Generate** (`/`): start a run and see recent runs.
-- **Run page** (`/runs/<id>`): shows live status for each agent and page (with its provider and model), estimated cost and errors. You can retry a failed step, re-run any page from any stage, preview pages, and download single files or the ZIP.
-- **Prompts** (`/prompts`): edit each agent's prompt, provider, model and effort. You can also enable or disable optional agents, view version history, restore a version or the default, and test a draft prompt on sample input.
+- **Run page** (`/runs/<id>`): live status for each agent and page (with its provider and model), estimated cost and errors. Retry a failed step, re-run any page from any stage, preview pages, and download single files or the ZIP.
+- **Prompts** (`/prompts`): edit each agent's prompt, provider, model and effort. Enable or disable optional agents, view version history, restore a version or the default, and test a draft prompt on sample input.
+- **Company sheet** (`/sheet`): the company list and keyword plan that feed the research, writer and SEO agents.
+- **Info** (`/info`): what each pipeline step does and which ones cost money.
 
 ## Providers: Claude, OpenAI, Gemini
 
@@ -46,13 +102,6 @@ agents/<agent>/
 - Saving on the Prompts page overwrites `prompt.md` and `config.json`.
 - Editing `prompt.md` in any editor also works. The next step uses it, and the Prompts page lists the change as a version marked "Edited on disk".
 - Every version is kept in `data/prompt-history/<agent>/v<N>.json`, so you can view or restore it. Each run step records the prompt version it used.
-
-Optional environment variables:
-
-| Variable | Default | Effect |
-| --- | --- | --- |
-| `PAGE_CONCURRENCY` | `4` | Pages processed in parallel |
-| `CHECK_EXTERNAL_LINKS` | `true` | `false` skips the external link check |
 
 ## Output
 
@@ -95,3 +144,13 @@ Runs and prompt history are stored under `data/` (`data/runs/<id>.json`, `data/p
 All agents default to Claude `claude-opus-5-5`. A run is about 20–30 pages × 4 stages plus 4 research agents, roughly 100 model calls and 50 web searches. The run page shows the estimated cost as it goes. To cut cost, lower effort or switch the interactive, SEO and QA agents to a smaller model on the Prompts page, or disable them.
 
 Claude requests opt into server-side refusal fallback (`fallbacks: "default"`). If a model declines a request for policy reasons, the API retries it on a fallback model within the same call.
+
+## Project structure
+
+```text
+agents/        prompt.md, prompt.default.md and config.json per agent
+app/           Next.js pages (/, /runs, /prompts, /sheet, /info) and API routes under app/api/
+lib/           pipeline, agent schemas, LLM adapters, assembly, validation, storage
+reference/     Hub Map doc and the company sheet (companies.csv)
+run.sh         one-command launcher
+```
