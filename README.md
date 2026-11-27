@@ -1,9 +1,38 @@
+<div align="center">
+
 # Interview Guide Generator
 
-![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Node](https://img.shields.io/badge/Node-20%2B-339933?logo=node.js&logoColor=white)
-![LLMs](https://img.shields.io/badge/LLMs-Claude%20%7C%20OpenAI%20%7C%20Gemini-8A2BE2)
+### Multi-agent app that turns one company name into an SEO-ready interview prep pack
+
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![LLMs](https://img.shields.io/badge/LLMs-Claude_%7C_OpenAI_%7C_Gemini-8A2BE2?style=for-the-badge)
+
+[**Features**](#features) &nbsp;•&nbsp; [**Quick Start**](#quick-start) &nbsp;•&nbsp; [**Architecture**](#how-it-works) &nbsp;•&nbsp; [**Tech Stack**](#tech-stack) &nbsp;•&nbsp; [**Structure**](#project-structure)
+
+</div>
+
+---
+
+<details>
+<summary><b>Table of contents</b></summary>
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Quick start](#quick-start)
+- [Using the app](#using-the-app)
+- [Providers: Claude, OpenAI, Gemini](#providers-claude-openai-gemini)
+- [Prompts are files](#prompts-are-files)
+- [Output](#output)
+- [How it works](#how-it-works)
+- [Cost and time](#cost-and-time)
+- [Project structure](#project-structure)
+
+</details>
+
+## Overview
 
 A multi-agent web app that turns **a single company name** into a complete, SEO-ready interview preparation pack.
 
@@ -154,3 +183,15 @@ lib/           pipeline, agent schemas, LLM adapters, assembly, validation, stor
 reference/     Hub Map doc and the company sheet (companies.csv)
 run.sh         one-command launcher
 ```
+
+---
+
+<div align="center">
+
+**Built by [Mian Basam Ahmad](https://github.com/Mian-Basam)** · Software Engineer & Tech Lead
+
+[![Blog](https://img.shields.io/badge/Blog-mian--basam.github.io-222222?style=flat-square&logo=githubpages&logoColor=white)](https://mian-basam.github.io) [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mian-basam-ahmad-68b997147/) [![GitHub](https://img.shields.io/badge/GitHub-Mian--Basam-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Mian-Basam)
+
+<sub>If this project helped you, consider giving it a ⭐</sub>
+
+</div>
